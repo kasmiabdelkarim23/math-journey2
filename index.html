@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="رحلة الرياضيات">
+<meta name="description" content="تطبيق تفاعلي لتعلم الرياضيات مع تمارين واختبارات شاملة">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="رحلة الرياضيات">
+<meta name="msapplication-TileColor" content="#4f46e5">
+<meta name="msapplication-TileImage" content="icons/icon-144x144.png">
+
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192x192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192x192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512x512.png">
+
+<title>رحلة الرياضيات التفاعلية</title>
+
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Tahoma,sans-serif;background:#0f172a;color:#f8fafc}
+header{position:sticky;top:0;z-index:5;background:#1e293b;border-bottom:1px solid #334155;padding:12px 15px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.brand{display:flex;align-items:center;gap:8px}.brand h1{font-size:17px;margin:0;color:#67e8f9}.score{background:#334155;border:1px solid #475569;border-radius:999px;padding:8px 11px;color:#fde047;font-weight:700;font-size:14px}
+main{max-width:850px;margin:auto;padding:20px 14px 45px}.hero{text-align:center;margin-bottom:20px}.hero h2{font-size:27px;margin:8px 0}.muted{color:#94a3b8}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.panel,.stage{background:#1e293b;border:1px solid #334155;border-radius:18px;padding:17px;box-shadow:0 8px 25px #0003}
+.stage{cursor:pointer;transition:.2s;display:flex;justify-content:space-between;align-items:center}.stage:hover{border-color:#6366f1;transform:translateY(-2px)}
+.stageNo{color:#818cf8;font-size:12px;font-weight:bold}.stageTitle{font-size:19px;font-weight:800;margin-top:4px}.arrow{font-size:24px;color:#67e8f9}
+.btn{border:0;border-radius:13px;padding:11px 17px;color:#fff;background:#4f46e5;font-weight:700;cursor:pointer}.btn:hover{filter:brightness(1.1)}.green{background:#0f766e}.back{background:#475569}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:145px}
+input{width:100%;background:#0f172a;border:1px solid #475569;color:#fff;border-radius:12px;padding:12px;outline:0}input:focus{border-color:#818cf8}
+.hidden{display:none!important}.badge{font-size:12px;color:#a5b4fc}.progress{height:8px;background:#334155;border-radius:99px;overflow:hidden;margin:12px 0}.progress>div{height:100%;background:#22d3ee;transition:.3s}
+.lessonHeader{display:flex;justify-content:space-between;align-items:center;gap:10px}.rule{border-right:4px solid #6366f1}.example{border-right:4px solid #10b981}.exercise{border-right:4px solid #facc15}
+.feedback{margin-top:12px;padding:12px;border-radius:12px;font-weight:700}.ok{background:#064e3b;color:#a7f3d0;border:1px solid #10b981}.bad{background:#4c0519;color:#fecdd3;border:1px solid #f43f5e}
+.lessonNav{display:flex;justify-content:space-between;gap:8px;margin-top:15px}.mini{font-size:12px;color:#94a3b8}.result{text-align:center}.big{font-size:50px}.final{font-size:42px;font-weight:900;color:#fde047}
+@media(max-width:600px){.hero h2{font-size:23px}.brand h1{font-size:14px}.lessonHeader h2{font-size:19px}}
+
+/* PWA Install Banner */
+#install-banner {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: #4f46e5; color: white;
+  padding: 14px 20px; z-index: 10000;
+  display: none; align-items: center; justify-content: space-between;
+  gap: 12px; box-shadow: 0 -4px 20px rgba(0,0,0,0.3);
+  animation: slideUp 0.3s ease;
+}
+#install-banner.show { display: flex; }
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+#install-banner button {
+  background: white; color: #4f46e5; border: none;
+  border-radius: 8px; padding: 8px 16px; font-weight: bold;
+  cursor: pointer;
+}
+#install-banner .close-btn {
+  background: transparent; color: white; padding: 4px;
+}
+
+/* Offline indicator */
+#offline-indicator {
+  position: fixed; top: 0; left: 0; right: 0;
+  background: #f59e0b; color: #1e293b;
+  text-align: center; padding: 6px; font-size: 13px; font-weight: bold;
+  z-index: 10001; display: none;
+}
+#offline-indicator.show { display: block; }
+
+/* Splash screen */
+#splash {
+  position: fixed; inset: 0; background: #0f172a; z-index: 99999;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transition: opacity 0.5s ease;
+}
+#splash.hidden-splash { opacity: 0; pointer-events: none; }
+#splash .splash-icon { font-size: 80px; margin-bottom: 20px; }
+#splash .splash-title { font-size: 28px; color: #67e8f9; font-weight: 800; }
+#splash .splash-subtitle { color: #94a3b8; margin-top: 8px; }
+</style>
+
+<style id="joyful-theme">
+:root{
+ --primary:#4f46e5;
+ --secondary:#06b6d4;
+ --accent:#f59e0b;
+ --success:#10b981;
+ --danger:#f43f5e;
+ --bg:#eef7ff;
+}
+body{
+ background:linear-gradient(135deg,#eff6ff 0%,#ecfeff 48%,#fff7ed 100%) !important;
+ color:#172033 !important;
+}
+header,.panel,.lesson-card,.stage-card,.card,.section,.question-card{
+ background:rgba(255,255,255,.94) !important;
+ color:#172033 !important;
+ border-color:#bfdbfe !important;
+ box-shadow:0 10px 28px rgba(59,130,246,.12) !important;
+}
+h1,h2,h3,h4,p,span,label{color:inherit;}
+button{
+ transition:transform .18s ease,box-shadow .18s ease,filter .18s ease;
+}
+button:hover{transform:translateY(-2px);filter:brightness(1.05);}
+input{
+ background:#fff !important;color:#172033 !important;
+ border:2px solid #c7d2fe !important;
+}
+.success,.correct,.feedback-success{
+ background:#d1fae5 !important;color:#065f46 !important;border-color:#34d399 !important;
+}
+.wrong,.incorrect,.feedback-error{
+ background:#ffe4e6 !important;color:#9f1239 !important;border-color:#fb7185 !important;
+}
+</style>
+</head>
+<body>
+
+<!-- Splash Screen -->
+<div id="splash">
+  <div class="splash-icon">🚀</div>
+  <div class="splash-title">رحلة الرياضيات</div>
+  <div class="splash-subtitle">جارِ التحميل...</div>
+</div>
+
+<!-- Offline Indicator -->
+<div id="offline-indicator">⚠️ أنت غير متصل بالإنترنت - التطبيق يعمل بدون اتصال</div>
+
+<!-- Install Banner -->
+<div id="install-banner">
+  <span>📲 ثبّت التطبيق على جهازك للوصول السريع!</span>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <button onclick="installPWA()">تثبيت</button>
+    <button class="close-btn" onclick="dismissInstall()">✕</button>
+  </div>
+</div>
+
+<header><div class="brand"><span style="font-size:27px">🚀</span><h1>رحلة الرياضيات التفاعلية</h1></div><div class="score">⭐ <span id="score">0</span></div></header>
+<main>
+<section id="home">
+ <div class="hero"><h2>اختر مرحلة وابدأ الرحلة!</h2><p class="muted">لن تظهر لك كل الدروس دفعة واحدة. أكمل المرحلة ثم انتقل إلى المرحلة التالية.</p>
+ <button class="btn green" onclick="startComprehensiveExam()">🎯 الاختبار الشامل</button></div>
+ <div id="stages" class="grid"></div>
+</section>
+
+<section id="stage" class="hidden">
+ <div class="panel">
+  <div class="lessonHeader"><div><span id="stageBadge" class="badge"></span><h2 id="stageTitle"></h2></div><button class="btn back" onclick="goHomeSafe()">الرئيسية</button></div>
+  <p id="stageSub" class="muted"></p>
+ </div>
+ <div id="stageLessons" class="grid" style="margin-top:12px"></div>
+</section>
+
+<section id="lesson" class="hidden">
+ <div class="panel lessonHeader"><div><span id="lessonStage" class="badge"></span><h2 id="lessonTitle" style="margin:5px 0"></h2></div><span id="lessonCounter" class="mini"></span></div>
+ <div class="progress"><div id="bar"></div></div>
+ <div class="panel rule"><h3>📖 شرح القاعدة بالتفصيل</h3><p id="rule" style="white-space:pre-line;line-height:1.9"></p></div>
+ <div class="panel example"><h3>💡 مثال</h3><p id="example"></p></div>
+ <div class="panel exercise"><h3>✍️ التمرين <span id="exerciseNo"></span> من 5</h3><p id="question"></p>
+   <div class="row"><input id="answer" placeholder="اكتب الإجابة هنا"><button class="btn" onclick="checkAnswer()">تحقق</button></div>
+   <div id="feedback" class="hidden feedback"></div>
+   <div class="lessonNav"><button id="prevBtn" class="btn back" onclick="prevExercise()">السابق</button><button id="nextBtn" class="btn green" onclick="nextExercise()">التالي →</button></div>
+ </div>
+</section>
+
+<section id="exam" class="hidden">
+ <div class="panel"><div class="lessonHeader"><h2>🎯 الاختبار الشامل</h2><span id="examProgress" class="mini"></span></div>
+ <div class="progress"><div id="examBar"></div></div><div id="examBox"></div></div>
+</section>
+
+<section id="result" class="hidden"><div class="panel result"><div class="big">🏆</div><h2>أحسنت! انتهى الاختبار</h2><div class="final" id="finalScore">0</div><p id="resultText" class="muted"></p><button class="btn" onclick="goHomeSafe()">العودة للرئيسية</button></div></section>
+</main>
+
+<script>
+const lessons=[{"id": 1, "title": "ترتيب العمليات (PEMDAS)", "rule": "الأقواس أولاً، ثم الأسس، ثم الضرب والقسمة، ثم الجمع والطرح.", "example": "10 + 2 × (6 - 4)^2 = 18", "exercises": [{"q": "احسب: 5 + 3 × 4 - 2", "a": "15"}, {"q": "احسب: 12 ÷ 3 + 5", "a": "9"}, {"q": "احسب: 7 + 2 × 5", "a": "17"}, {"q": "احسب: (8 - 3) × 4", "a": "20"}, {"q": "احسب: 18 - 6 ÷ 2", "a": "15"}], "explanation": "📌 ما معنى القاعدة؟
+عندما توجد عدة عمليات في حساب واحد، يجب أن نعرف أي عملية نحسب أولاً. هذا يمنع اختلاف النتائج.
+
+🔢 الترتيب الصحيح:
+1️⃣ الأقواس.
+2️⃣ القوى والجذور.
+3️⃣ الضرب والقسمة من اليسار إلى اليمين.
+4️⃣ الجمع والطرح من اليسار إلى اليمين.
+
+💡 مثال محلول:
+5 + 3 × 4 - 2
+
+الخطوة 1: نبحث عن الأقواس أو القوى. لا توجد.
+الخطوة 2: يوجد ضرب، لذلك نحسب 3 × 4 = 12.
+يصبح الحساب: 5 + 12 - 2.
+الخطوة 3: نحسب الجمع والطرح من اليسار إلى اليمين:
+5 + 12 = 17
+17 - 2 = 15
+
+✅ النتيجة: 15
+
+⚠️ خطأ شائع: لا نحسب 5 + 3 أولاً، لأن الضرب له أولوية على الجمع."}, {"id": 2, "title": "خصائص الجمع", "rule": "الإبدال والتجميع والعنصر المحايد والمعكوس الجمعي.", "example": "17 + 38 + 3 = (17 + 3) + 38 = 58", "exercises": [{"q": "ما المعكوس الجمعي للعدد -15؟", "a": "15"}, {"q": "أكمل: 7 + 0 = ؟", "a": "7"}, {"q": "احسب: 12 + 8 = 8 + ؟", "a": "12"}, {"q": "احسب: 5 + (3 + 7) = (5 + 3) + ؟", "a": "7"}, {"q": "احسب: -4 + 4", "a": "0"}], "explanation": "📌 خصائص الجمع هي قواعد تساعدنا على ترتيب وتجميع الأعداد دون تغيير النتيجة.
+
+1️⃣ الإبدال: يمكن تبديل العددين.
+8 + 3 = 3 + 8 = 11
+
+2️⃣ التجميع: يمكن تغيير طريقة تجميع ثلاثة أعداد.
+(2 + 3) + 4 = 2 + (3 + 4)
+5 + 4 = 2 + 7 = 9
+
+3️⃣ العنصر المحايد: الصفر لا يغير العدد.
+12 + 0 = 12
+
+4️⃣ المعكوس الجمعي: العدد الذي يجعل المجموع صفراً.
+المعكوس الجمعي لـ 7 هو -7:
+7 + (-7) = 0
+
+💡 مثال محلول:
+17 + 38 + 3
+نبحث عن أعداد يمكن جمعها بسهولة:
+17 + 3 = 20
+ثم 20 + 38 = 58
+إذن النتيجة 58.
+
+⚠️ تذكّر: الإبدال يغير الترتيب، والتجميع يغير طريقة التجميع، والصفر لا يغير العدد."}, {"id": 3, "title": "خصائص الضرب", "rule": "الإبدال والتجميع والتوزيع والعنصر المحايد والعنصر الممتص.", "example": "6 × 14 = 6 × (10 + 4) = 84", "exercises": [{"q": "احسب: 45 × 1 × 0", "a": "0"}, {"q": "أكمل: 9 × 1 = ؟", "a": "9"}, {"q": "احسب: 4 × (5 + 2)", "a": "28"}, {"q": "أكمل: 6 × 8 = 8 × ؟", "a": "6"}, {"q": "احسب: 7 × 0", "a": "0"}], "explanation": "📌 للضرب عدة خصائص مهمة.
+
+1️⃣ الإبدال:
+3 × 5 = 5 × 3 = 15
+
+2️⃣ التجميع:
+(2 × 3) × 4 = 2 × (3 × 4) = 24
+
+3️⃣ العنصر المحايد هو 1:
+9 × 1 = 9
+
+4️⃣ العنصر الممتص هو 0:
+9 × 0 = 0
+
+5️⃣ التوزيع:
+3 × (10 + 2)
+= 3×10 + 3×2
+= 30 + 6
+= 36
+
+💡 مثال محلول:
+6 × 14
+نكتب 14 على شكل 10 + 4:
+6 × (10 + 4)
+ثم نوزع 6:
+6×10 + 6×4
+= 60 + 24
+= 84
+
+✅ النتيجة: 84
+
+⚠️ لا تنسَ ضرب العدد الموجود خارج القوس في كل حد داخل القوس."}, {"id": 4, "title": "الأعداد الأولية", "rule": "عدد صحيح أكبر من 1 له قاسمان فقط: 1 ونفسه.", "example": "29 عدد أولي لأنه لا يقبل القسمة إلا على 1 و29.", "exercises": [{"q": "هل 21 أولي أم مؤلف؟", "a": "مؤلف"}, {"q": "هل 17 أولي أم مؤلف؟", "a": "أولي"}, {"q": "هل 25 أولي أم مؤلف؟", "a": "مؤلف"}, {"q": "ما أصغر عدد أولي؟", "a": "2"}, {"q": "هل 31 أولي أم مؤلف؟", "a": "أولي"}], "explanation": "📌 العدد الأولي هو عدد صحيح أكبر من 1 له قاسمان فقط: 1 ونفسه.
+
+مثال: 7 أولي لأن قواسمه 1 و7 فقط.
+أما 12 فهو مؤلف لأن له قواسم كثيرة.
+
+💡 مثال محلول: هل 21 أولي؟
+نجرب القسمة:
+21 ÷ 3 = 7 دون باقٍ.
+إذن 3 قاسم لـ21، أي أن للعدد 21 قواسم غير 1 ونفسه.
+لذلك 21 ليس أولياً، بل مؤلف.
+
+✅ النتيجة: 21 عدد مؤلف.
+
+⚠️ العدد 1 ليس أولياً ولا مؤلفاً."}, {"id": 5, "title": "تحليل الأعداد", "rule": "كتابة العدد على شكل حاصل ضرب عوامله الأولية فقط.", "example": "60 = 2^2 × 3 × 5", "exercises": [{"q": "حلل 24 مثل: 2^3*3", "a": "2^3*3"}, {"q": "حلل 18", "a": "2*3^2"}, {"q": "حلل 30", "a": "2*3*5"}, {"q": "حلل 36", "a": "2^2*3^2"}, {"q": "حلل 40", "a": "2^3*5"}], "explanation": "📌 تحليل العدد يعني كتابته على شكل ضرب أعداد أولية فقط.
+
+💡 مثال محلول: حلل 24.
+نقسم على أصغر عدد أولي:
+24 ÷ 2 = 12
+12 ÷ 2 = 6
+6 ÷ 2 = 3
+3 ÷ 3 = 1
+
+إذن:
+24 = 2 × 2 × 2 × 3
+وبالصورة المختصرة:
+24 = 2³ × 3
+
+لماذا نحلل الأعداد؟
+لأن ذلك يساعدنا في إيجاد ق.م.أ وم.م.أ وتبسيط الكسور.
+
+⚠️ يجب أن تكون العوامل النهائية أعداداً أولية."}, {"id": 6, "title": "القواسم والمضاعفات", "rule": "القاسم يقسم العدد دون باقٍ، والمضاعف ينتج عن ضرب العدد في عدد صحيح.", "example": "مضاعفات 7: 7، 14، 21، 28.", "exercises": [{"q": "ما أول مضاعف للعدد 6؟", "a": "6"}, {"q": "ما أكبر قاسم للعدد 12؟", "a": "12"}, {"q": "هل 5 قاسم للعدد 20؟ اكتب نعم أو لا", "a": "نعم"}, {"q": "اذكر ثاني مضاعف للعدد 8", "a": "16"}, {"q": "هل 7 قاسم للعدد 30؟ اكتب نعم أو لا", "a": "لا"}], "explanation": "📌 القاسم هو عدد يقسم عدداً آخر دون باقٍ.
+مثلاً: 3 قاسم لـ18 لأن 18 ÷ 3 = 6.
+
+📌 المضاعف هو نتيجة ضرب العدد في عدد صحيح.
+مضاعفات 6:
+6×1=6، 6×2=12، 6×3=18، 6×4=24.
+
+💡 مثال محلول:
+هل 5 قاسم لـ20؟
+20 ÷ 5 = 4 دون باقٍ.
+إذن نعم، 5 قاسم لـ20.
+
+ما أول مضاعف لـ6؟
+6×1 = 6.
+إذن أول مضاعف هو 6.
+
+⚠️ القواسم نبحث عنها بالقسمة، والمضاعفات نكوّنها بالضرب."}, {"id": 7, "title": "القاسم المشترك الأكبر (GCF)", "rule": "أكبر عدد يقسم العددين دون باقٍ.", "example": "ق.م.أ للعددين 24 و36 هو 12.", "exercises": [{"q": "أوجد ق.م.أ لـ 12 و18", "a": "6"}, {"q": "أوجد ق.م.أ لـ 16 و24", "a": "8"}, {"q": "أوجد ق.م.أ لـ 20 و30", "a": "10"}, {"q": "أوجد ق.م.أ لـ 15 و25", "a": "5"}, {"q": "أوجد ق.م.أ لـ 18 و27", "a": "9"}], "explanation": "📌 ق.م.أ = القاسم المشترك الأكبر.
+نبحث عن أكبر عدد يقسم العددين دون باقٍ.
+
+💡 مثال محلول: ق.م.أ لـ12 و18.
+قواسم 12: 1،2،3،4،6،12
+قواسم 18: 1،2،3،6،9،18
+المشتركة: 1،2،3،6
+أكبرها = 6
+
+✅ إذن ق.م.أ = 6.
+
+طريقة أخرى: نحلل العددين إلى عوامل أولية ونأخذ العوامل المشتركة بأصغر أس.
+
+⚠️ لا نختار أكبر قاسم لكل عدد، بل أكبر قاسم مشترك بينهما."}, {"id": 8, "title": "المضاعف المشترك الأصغر (LCM)", "rule": "أصغر عدد موجب يقبل القسمة على العددين.", "example": "م.م.أ للعددين 4 و6 هو 12.", "exercises": [{"q": "أوجد م.م.أ لـ 3 و5", "a": "15"}, {"q": "أوجد م.م.أ لـ 4 و6", "a": "12"}, {"q": "أوجد م.م.أ لـ 5 و10", "a": "10"}, {"q": "أوجد م.م.أ لـ 6 و8", "a": "24"}, {"q": "أوجد م.م.أ لـ 3 و9", "a": "9"}], "explanation": "📌 م.م.أ = المضاعف المشترك الأصغر.
+هو أصغر عدد موجب يكون مضاعفاً للعددين معاً.
+
+💡 مثال محلول: م.م.أ لـ4 و6.
+مضاعفات 4: 4،8،12،16،20...
+مضاعفات 6: 6،12،18،24...
+أول عدد مشترك هو 12.
+
+✅ إذن م.م.أ = 12.
+
+تذكّر الفرق:
+ق.م.أ → أكبر قاسم.
+م.م.أ → أصغر مضاعف."}, {"id": 9, "title": "الكسور", "rule": "لجمع وطرح الكسور نوحّد المقامات، وفي الضرب نضرب البسطين والمقامين.", "example": "2/3 + 1/4 = 11/12", "exercises": [{"q": "احسب: 3/5 + 1/5", "a": "4/5"}, {"q": "احسب: 7/8 - 3/8", "a": "4/8"}, {"q": "احسب: 2/3 × 3/4", "a": "1/2"}, {"q": "احسب: 1/2 + 1/4", "a": "3/4"}, {"q": "احسب: 5/6 - 1/6", "a": "4/6"}], "explanation": "📌 الكسر يتكون من بسط ومقام.
+البسط يخبرنا بعدد الأجزاء المأخوذة، والمقام بعدد الأجزاء المتساوية.
+
+إذا كان المقام نفسه:
+3/5 + 1/5 = 4/5
+
+إذا اختلف المقام، نوحّد المقامات أولاً.
+
+💡 مثال محلول:
+1/2 + 1/4
+المقامات مختلفة.
+نحوّل 1/2 إلى 2/4.
+إذن:
+2/4 + 1/4 = 3/4
+
+في الضرب:
+2/3 × 3/4
+= 6/12
+= 1/2
+
+⚠️ عند جمع الكسور لا نجمع المقامات."}, {"id": 10, "title": "النسب والتناسب", "rule": "التناسب مساواة بين نسبتين ويُحل بالضرب التبادلي.", "example": "3/4 = x/12 ⇒ x = 9", "exercises": [{"q": "أوجد x: 2/5 = x/20", "a": "8"}, {"q": "أوجد x: 3/4 = x/8", "a": "6"}, {"q": "أوجد x: 5/6 = x/12", "a": "10"}, {"q": "أوجد x: 2/3 = 8/x", "a": "12"}, {"q": "إذا كان 4 أقلام بـ12 درهماً، فما ثمن قلم واحد؟", "a": "3"}], "explanation": "📌 التناسب يعني أن نسبتين متساويتان.
+
+💡 مثال محلول:
+2/5 = x/20
+
+نضرب تبادلياً:
+2 × 20 = 5 × x
+40 = 5x
+
+نقسم الطرفين على 5:
+40 ÷ 5 = x
+x = 8
+
+✅ إذن x = 8.
+
+الطريقة دائماً:
+اكتب التناسب → اضرب تبادلياً → اعزل المجهول → تحقق من الحل."}, {"id": 11, "title": "النسبة المئوية", "rule": "لحساب نسبة من عدد: العدد × النسبة ÷ 100.", "example": "20% من 150 = 30", "exercises": [{"q": "احسب 15% من 200", "a": "30"}, {"q": "احسب 10% من 80", "a": "8"}, {"q": "احسب 25% من 100", "a": "25"}, {"q": "احسب 50% من 60", "a": "30"}, {"q": "احسب 5% من 200", "a": "10"}], "explanation": "📌 النسبة المئوية تعني «من كل 100».
+15% تعني 15 من 100.
+
+💡 مثال محلول:
+احسب 15% من 200.
+
+نضرب:
+200 × 15 = 3000
+ثم نقسم على 100:
+3000 ÷ 100 = 30
+
+✅ إذن 15% من 200 = 30.
+
+طريقة ذهنية:
+10% من 200 = 20
+5% من 200 = 10
+إذن 15% = 30.
+
+⚠️ لا تنسَ القسمة على 100."}, {"id": 12, "title": "القوى والجذور", "rule": "القوة تكرار ضرب العدد في نفسه، والجذر العملية العكسية.", "example": "2^4 + √81 = 25", "exercises": [{"q": "احسب 3^3", "a": "27"}, {"q": "احسب 2^5", "a": "32"}, {"q": "احسب √64", "a": "8"}, {"q": "احسب 5^2", "a": "25"}, {"q": "احسب √81", "a": "9"}], "explanation": "📌 القوة تختصر تكرار الضرب.
+3⁴ تعني 3×3×3×3.
+
+💡 مثال محلول:
+3⁴ = 3×3×3×3
+= 9×3×3
+= 27×3
+= 81
+
+الجذر التربيعي عكس التربيع:
+√49 = 7 لأن 7×7=49.
+
+مثال:
+2⁴ + √81
+2⁴ = 16
+√81 = 9
+16 + 9 = 25
+
+✅ النتيجة 25."}, {"id": 13, "title": "القيمة المطلقة", "rule": "القيمة المطلقة هي المسافة عن الصفر وتكون موجبة أو صفراً.", "example": "|-8| = 8", "exercises": [{"q": "ما قيمة |-17|؟", "a": "17"}, {"q": "ما قيمة |5|؟", "a": "5"}, {"q": "ما قيمة |0|؟", "a": "0"}, {"q": "ما قيمة |-12|؟", "a": "12"}, {"q": "ما قيمة |-3 + 1|؟", "a": "2"}], "explanation": "📌 القيمة المطلقة هي المسافة بين العدد والصفر، لذلك لا تكون سالبة.
+
+|-5| = 5
+|5| = 5
+|0| = 0
+
+💡 مثال محلول:
+|-3 + 1|
+أولاً نحسب ما داخل الخطين:
+-3 + 1 = -2
+ثم القيمة المطلقة:
+|-2| = 2
+
+✅ النتيجة 2.
+
+تخيّل خط الأعداد: -2 يبعد وحدتين عن الصفر."}, {"id": 14, "title": "المعادلات من الدرجة الأولى", "rule": "نعزل المتغير باستعمال العمليات العكسية.", "example": "3x - 5 = 10 ⇒ x=5", "exercises": [{"q": "حل: x + 7 = 15", "a": "8"}, {"q": "حل: x - 4 = 9", "a": "13"}, {"q": "حل: 2x = 14", "a": "7"}, {"q": "حل: 3x = 18", "a": "6"}, {"q": "حل: x + 12 = 20", "a": "8"}], "explanation": "📌 المعادلة تحتوي على مجهول وعلامة مساواة.
+هدفنا عزل المجهول.
+
+نستخدم العملية العكسية:
+الجمع ↔ الطرح
+الضرب ↔ القسمة
+
+💡 مثال محلول:
+x + 7 = 15
+نطرح 7 من الطرفين:
+x = 15 - 7
+x = 8
+
+مثال آخر:
+3x = 18
+نقسم الطرفين على 3:
+x = 6
+
+⚠️ أي عملية على طرف يجب أن نطبقها على الطرف الآخر أيضاً."}, {"id": 15, "title": "المتراجحات", "rule": "عند الضرب أو القسمة في عدد سالب نعكس رمز المتراجحة.", "example": "-2x > 6 ⇒ x < -3", "exercises": [{"q": "حل: x - 3 ≤ 5. اكتب العدد الأقصى.", "a": "8"}, {"q": "إذا x + 2 > 7، فما أصغر حد صحيح لـ x؟", "a": "6"}, {"q": "إذا x - 4 < 3، فما أكبر عدد صحيح لـ x؟", "a": "6"}, {"q": "إذا 2x ≤ 10، فما أكبر x؟", "a": "5"}, {"q": "إذا x + 5 ≥ 9، فما أصغر x؟", "a": "4"}], "explanation": "📌 المتراجحة تشبه المعادلة ولكنها تستعمل < أو > أو ≤ أو ≥.
+
+💡 مثال محلول:
+x - 3 ≤ 5
+نضيف 3 للطرفين:
+x ≤ 8
+
+إذن 8 هو الحد الأقصى.
+
+⚠️ قاعدة مهمة جداً:
+إذا ضربنا أو قسمنا في عدد سالب نعكس اتجاه الرمز.
+
+مثال:
+-2x > 6
+نقسم على -2:
+x < -3
+
+لاحظ أن > أصبحت <."}, {"id": 16, "title": "المتوسط الحسابي", "rule": "المتوسط = مجموع القيم ÷ عددها.", "example": "(4+8+6+5+7)÷5=6", "exercises": [{"q": "أوجد المتوسط: 10،15،20", "a": "15"}, {"q": "أوجد المتوسط: 4،6،8", "a": "6"}, {"q": "أوجد المتوسط: 5،10،15،20", "a": "12.5"}, {"q": "أوجد المتوسط: 2،4،6،8", "a": "5"}, {"q": "أوجد المتوسط: 7،9،11", "a": "9"}], "explanation": "📌 المتوسط الحسابي = مجموع القيم ÷ عدد القيم.
+
+💡 مثال:
+10،15،20
+
+نجمع:
+10+15+20=45
+
+عدد القيم = 3
+
+نقسم:
+45÷3=15
+
+✅ المتوسط = 15.
+
+⚠️ نقسم على عدد القيم، وليس على أكبر قيمة."}, {"id": 17, "title": "الوسيط", "rule": "القيمة الوسطى بعد ترتيب البيانات.", "example": "وسيط 2،4،5،7،9 هو 5", "exercises": [{"q": "أوجد الوسيط: 12،3،5،9،15", "a": "9"}, {"q": "أوجد الوسيط: 2،8،4،6،10", "a": "6"}, {"q": "أوجد الوسيط: 1،7،3", "a": "3"}, {"q": "أوجد الوسيط: 9،2،5،1،7", "a": "5"}, {"q": "أوجد الوسيط: 4،6،8،10،12", "a": "8"}], "explanation": "📌 الوسيط هو القيمة الموجودة في الوسط بعد ترتيب الأعداد.
+
+💡 مثال:
+12،3،5،9،15
+
+نرتب:
+3،5،9،12،15
+
+العدد الأوسط هو 9.
+✅ الوسيط = 9.
+
+إذا كان عدد القيم زوجياً، نأخذ القيمتين الوسطيتين ونحسب متوسطهما.
+
+مثال:
+2،4،6،8
+الوسط = 4 و6
+الوسيط = (4+6)÷2 = 5."}, {"id": 18, "title": "المنوال", "rule": "المنوال هو القيمة الأكثر تكراراً.", "example": "4،5،2،4،8،4 → المنوال 4.", "exercises": [{"q": "أوجد المنوال: 3،7،3،2،9،3،5", "a": "3"}, {"q": "أوجد المنوال: 2،4،4،5،6", "a": "4"}, {"q": "أوجد المنوال: 1،2،2،3،2", "a": "2"}, {"q": "أوجد المنوال: 5،5،6،7،5", "a": "5"}, {"q": "أوجد المنوال: 8،9،8،7،8", "a": "8"}], "explanation": "📌 المنوال هو العدد الأكثر تكراراً.
+
+💡 مثال:
+3،7،3،2،9،3،5
+
+العدد 3 ظهر ثلاث مرات، أكثر من غيره.
+✅ المنوال = 3.
+
+قد يكون للمجموعة منوالان إذا تساوت قيمتان في أعلى تكرار، وقد لا يكون لها منوال."}, {"id": 19, "title": "الاحتمالات الأساسية", "rule": "الاحتمال = النتائج المطلوبة ÷ النتائج الممكنة.", "example": "احتمال عدد زوجي من 1 إلى10 = 1/2", "exercises": [{"q": "احتمال ظهور كتابة عند رمي قطعة نقدية؟", "a": "1/2"}, {"q": "احتمال ظهور الصورة عند رمي قطعة نقدية؟", "a": "1/2"}, {"q": "احتمال ظهور 6 عند رمي حجر نرد؟", "a": "1/6"}, {"q": "احتمال ظهور عدد زوجي في حجر نرد؟", "a": "1/2"}, {"q": "احتمال ظهور عدد أكبر من 4 في حجر نرد؟", "a": "1/3"}], "explanation": "📌 الاحتمال يقيس إمكانية حدوث حدث.
+إذا كانت النتائج متساوية في فرصها:
+الاحتمال = النتائج المطلوبة ÷ النتائج الممكنة.
+
+💡 مثال:
+نرمي حجر نرد. ما احتمال ظهور عدد زوجي؟
+
+النتائج الممكنة: 1،2،3،4،5،6 → 6 نتائج.
+المطلوبة: 2،4،6 → 3 نتائج.
+
+الاحتمال = 3/6 = 1/2 = 50%.
+
+✅ النتيجة: 1/2.
+
+الاحتمال 0 يعني مستحيل، والاحتمال 1 يعني مؤكد."}, {"id": 20, "title": "التفكير المنطقي", "rule": "نُنظّم المعطيات في جداول وحقائق ثم نستنتج العلاقة الصحيحة.", "example": "تنظيم الأشخاص والمهن في جدول منطقي يساعد على استبعاد الاحتمالات.", "exercises": [{"q": "عمر ليس معلماً وزيد طبيب، والمهنة الثالثة مهندس. ما مهنة عمر؟", "a": "مهندس"}, {"q": "إذا كان علي أكبر من حسن، وحسن أكبر من سامي، فمن الأصغر؟", "a": "سامي"}, {"q": "كل المربعات مستطيلات. هل المربع مستطيل؟", "a": "نعم"}, {"q": "إذا كان أ=5 و ب=أ+3، فما ب؟", "a": "8"}, {"q": "إذا كان اليوم الاثنين، فما اليوم بعد يومين؟", "a": "الأربعاء"}], "explanation": "📌 التفكير المنطقي يعني استعمال المعلومات خطوة خطوة للوصول إلى نتيجة، وليس التخمين.
+
+الطريقة:
+1. اكتب المعطيات.
+2. حدد ما هو مؤكد.
+3. اكتب الاحتمالات.
+4. استبعد ما يخالف المعطيات.
+5. اختر الاحتمال المتبقي.
+
+💡 مثال محلول:
+عمر ليس معلماً.
+زيد طبيب.
+المهنة الثالثة مهندس.
+إذا كانت لكل شخص مهنة مختلفة، فما مهنة عمر؟
+
+زيد = طبيب.
+عمر ليس معلماً.
+ولا يمكن أن يكون طبيباً لأن زيد طبيب.
+إذن المهنة المتبقية لعمر هي مهندس.
+
+✅ عمر = مهندس.
+
+هذه الطريقة تسمى الاستبعاد المنطقي."}];
+const stages=[{"name": "المرحلة 1", "subtitle": "أساسيات الأعداد", "from": 1, "to": 4}, {"name": "المرحلة 2", "subtitle": "العوامل والكسور", "from": 5, "to": 8}, {"name": "المرحلة 3", "subtitle": "النسب والجبر", "from": 9, "to": 12}, {"name": "المرحلة 4", "subtitle": "الجبر والبيانات", "from": 13, "to": 16}, {"name": "المرحلة 5", "subtitle": "الإحصاء والاحتمالات والمنطق", "from": 17, "to": 20}];
+let score=Number(localStorage.getItem("mathJourneyScore")||0), currentStage=0, currentLesson=0, exIndex=0, exCorrect=false;
+let exam=[],examIndex=0,examScore=0,examCorrect=0;
+
+function $(id){return document.getElementById(id)}
+function save(){localStorage.setItem("mathJourneyScore",score);$("score").textContent=score}
+function show(id){["home","stage","lesson","exam","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function goHomeSafe(){
+  try { show("home"); renderStages(); window.scrollTo({top:0,behavior:"smooth"}); }
+  catch(e) { window.location.reload(); }
+}
+function goBackSafe(){
+  try {
+    if(document.getElementById("lesson") && !document.getElementById("lesson").classList.contains("hidden")){
+      show("stage");
+    } else if(document.getElementById("stage") && !document.getElementById("stage").classList.contains("hidden")){
+      show("home"); renderStages();
+    } else {
+      show("home"); renderStages();
+    }
+    window.scrollTo({top:0,behavior:"smooth"});
+  } catch(e) { show("home"); renderStages(); }
+}
+function home(){goHomeSafe()}
+function renderStages(){
+ $("stages").innerHTML=stages.map((s,i)=>`<div class="stage" onclick="openStage(${i})">
+  <div><div class="stageNo">${s.name}</div><div class="stageTitle">${s.subtitle}</div><div class="mini">الدروس ${s.from} → ${s.to}</div></div><div class="arrow">←</div>
+ </div>`).join("");
+}
+function openStage(i){currentStage=i;let s=stages[i];$("stageBadge").textContent=s.name;$("stageTitle").textContent=s.subtitle;$("stageSub").textContent=`أكمل دروس هذه المرحلة بالترتيب. كل درس يحتوي على 5 تمارين.`;show("stage");
+ $("stageLessons").innerHTML=lessons.slice(s.from-1,s.to).map((l,k)=>`<div class="stage" onclick="openLesson(${l.id-1})"><div><div class="stageNo">الدرس ${l.id}</div><div class="stageTitle">${l.title}</div><div class="mini">5 تمارين تفاعلية</div></div><div class="arrow">←</div></div>`).join("");
+}
+function openLesson(i){currentLesson=i;exIndex=0;renderLesson();show("lesson")}
+function renderLesson(){
+ let l=lessons[currentLesson],e=l.exercises[exIndex];
+ $("lessonStage").textContent=stages[currentStage].name;$("lessonTitle").textContent=l.title;$("lessonCounter").textContent=`الدرس ${l.id} من 20`;
+ $("rule").textContent=l.explanation;$("example").textContent=l.example;$("exerciseNo").textContent=exIndex+1;$("question").textContent=e.q;$("answer").value="";
+ $("feedback").className="hidden feedback";$("bar").style.width=((exIndex+1)/5*100)+"%";
+ $("prevBtn").disabled=exIndex===0;$("nextBtn").textContent=exIndex===4?"الدرس التالي →":"التالي →";
+}
+function norm(v){return v.trim().toLowerCase().replaceAll(" ","").replaceAll("−","-")}
+function checkAnswer(){
+ let l=lessons[currentLesson],e=l.exercises[exIndex],ok=norm($("answer").value)===norm(e.a),f=$("feedback");
+ f.className="feedback "+(ok?"ok":"bad");f.textContent=ok?"🎉 إجابة صحيحة! لقد ربحت 5 نقاط.":"❌ إجابة غير صحيحة. حاول مرة أخرى ثم انتقل عند الانتهاء.";
+ if(ok && !exCorrect){score+=5;save();exCorrect=true; playSuccessSound();}
+}
+function nextExercise(){
+ let f=$("feedback");
+ if(!exCorrect){f.className="feedback bad";f.textContent="⚠️ أجب عن التمرين بشكل صحيح قبل الانتقال.";return}
+ if(exIndex<4){exIndex++;exCorrect=false;renderLesson()}
+ else{goNextLesson()}
+}
+function prevExercise(){if(exIndex>0){exIndex--;exCorrect=false;renderLesson()}}
+function goNextLesson(){
+ let s=stages[currentStage],lastIndex=s.to-1;
+ if(currentLesson<lastIndex){openLesson(currentLesson+1)}
+ else if(currentStage<stages.length-1){currentStage++;openStage(currentStage)}
+ else{show("home");alert("🎉 أكملت جميع المراحل! يمكنك الآن خوض الاختبار الشامل.")}
+}
+function startComprehensiveExam(){
+ exam=[...lessons].sort(()=>Math.random()-.5).slice(0,10);examIndex=0;examScore=0;examCorrect=0;show("exam");renderExam()
+}
+function renderExam(){
+ let q=exam[examIndex],e=q.exercises[Math.floor(Math.random()*q.exercises.length)];
+ q._exam=e;$("examProgress").textContent=`السؤال ${examIndex+1} من 10`;$("examBar").style.width=((examIndex+1)/10*100)+"%";
+ $("examBox").innerHTML=`<div class="panel"><span class="badge">من درس: ${q.title}</span><h3>${e.q}</h3><div class="row"><input id="examAnswer" placeholder="اكتب الإجابة"><button class="btn green" onclick="submitExam()">التالي →</button></div><div id="examFeedback" class="hidden feedback"></div></div>`
+}
+function submitExam(){
+ let q=exam[examIndex],ok=norm($("examAnswer").value)===norm(q._exam.a),f=$("examFeedback");
+ if(ok){examScore+=10;examCorrect++;f.className="feedback ok";f.textContent="✅ صحيحة +10 نقاط"; playSuccessSound();}
+ else{f.className="feedback bad";f.textContent="❌ الإجابة الصحيحة: "+q._exam.a}
+ setTimeout(()=>{examIndex++;if(examIndex<10)renderExam();else finishExam()},550)
+}
+function finishExam(){score+=examScore;save();$("finalScore").textContent=examScore;$("resultText").textContent=`أجبت بشكل صحيح عن ${examCorrect} من 10 أسئلة.`;show("result")}
+save();renderStages();
+</script>
+
+<!-- PWA Install Banner Script -->
+<script>
+let deferredPrompt = null;
+
+// Splash screen
+window.addEventListener('load', function() {
+  setTimeout(function() {
+    document.getElementById('splash').classList.add('hidden-splash');
+  }, 1200);
+});
+
+// Register Service Worker
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('sw.js')
+      .then(function(reg) {
+        console.log('Service Worker registered:', reg.scope);
+      })
+      .catch(function(err) {
+        console.log('Service Worker registration failed:', err);
+      });
+  });
+}
+
+// Before Install Prompt
+window.addEventListener('beforeinstallprompt', function(e) {
+  e.preventDefault();
+  deferredPrompt = e;
+  // Show install banner after a delay
+  setTimeout(function() {
+    if (deferredPrompt) {
+      document.getElementById('install-banner').classList.add('show');
+    }
+  }, 3000);
+});
+
+function installPWA() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function(choiceResult) {
+      if (choiceResult.outcome === 'accepted') {
+        console.log('User accepted PWA install');
+      }
+      deferredPrompt = null;
+      document.getElementById('install-banner').classList.remove('show');
+    });
+  }
+}
+
+function dismissInstall() {
+  document.getElementById('install-banner').classList.remove('show');
+  localStorage.setItem('pwaInstallDismissed', Date.now().toString());
+}
+
+// Online/Offline detection
+function updateOnlineStatus() {
+  const indicator = document.getElementById('offline-indicator');
+  if (navigator.onLine) {
+    indicator.classList.remove('show');
+  } else {
+    indicator.classList.add('show');
+  }
+}
+window.addEventListener('online', updateOnlineStatus);
+window.addEventListener('offline', updateOnlineStatus);
+
+// App installed event
+window.addEventListener('appinstalled', function() {
+  document.getElementById('install-banner').classList.remove('show');
+  deferredPrompt = null;
+  console.log('PWA installed successfully');
+});
+</script>
+
+<!-- Success Sound -->
+<script id="success-audio">
+let successAudioCtx=null;
+function playSuccessSound(){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return;
+    successAudioCtx=successAudioCtx||new AC();
+    const ctx=successAudioCtx;
+    const now=ctx.currentTime;
+    const notes=[523.25,659.25,783.99,1046.50];
+    notes.forEach((freq,i)=>{
+      const o=ctx.createOscillator(), g=ctx.createGain();
+      o.type="sine"; o.frequency.value=freq;
+      g.gain.setValueAtTime(0.0001,now+i*0.09);
+      g.gain.exponentialRampToValueAtTime(0.18,now+i*0.09+0.025);
+      g.gain.exponentialRampToValueAtTime(0.0001,now+i*0.09+0.22);
+      o.connect(g);g.connect(ctx.destination);
+      o.start(now+i*0.09);o.stop(now+i*0.09+0.24);
+    });
+  }catch(e){}
+}
+</script>
+
+<!-- Fixed Home Button -->
+<button type="button" onclick="goHomeSafe()" aria-label="الصفحة الرئيسية"
+style="position:fixed;bottom:18px;right:18px;z-index:9999;border:0;border-radius:999px;padding:12px 18px;background:#2563eb;color:white;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.3);font-family:Cairo,sans-serif;cursor:pointer">
+🏠 الرئيسية
+</button>
+
+</body>
+</html>
